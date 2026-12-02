@@ -1,12 +1,26 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+
+import { Component } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 
 @Component({
-  imports: [RouterOutlet],
   selector: 'app-root',
-  styleUrl: './app.css',
+  standalone: true,
+  imports: [FormsModule],
   templateUrl: './app.html',
+  styleUrl: './app.css'
 })
+
 export class App {
-  protected readonly title = signal('my-first-angular-app');
+
+  name: string = '';
+  email: string = '';
+  course: string = '';
+
+  submittedMessage: string = '';
+
+  onSubmit() {
+    this.submittedMessage =
+      'Form submitted successfully! Thank you, ' + this.name + '.';
+  }
+
 }
