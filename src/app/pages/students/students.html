@@ -1,0 +1,246 @@
+<div class="students-container">
+
+    <h2>Student Management</h2>
+
+    <p>Add, view, update and delete student records.</p>
+
+    <!-- Loading message -->
+    <p *ngIf="loading">
+        Loading students...
+    </p>
+
+    <!-- Error message -->
+    <div *ngIf="errorMessage" class="error-message">
+
+        <p>{{ errorMessage }}</p>
+
+        <button type="button" (click)="loadStudents()">
+            Try Again
+        </button>
+
+    </div>
+
+    <!-- Success message -->
+    <p *ngIf="successMessage" class="success-message">
+        {{ successMessage }}
+    </p>
+
+    <!-- Student Form -->
+    <div class="student-form">
+
+        <h3>
+            {{ editingId !== null ? 'Edit Student' : 'Add New Student' }}
+        </h3>
+
+        <form [formGroup]="studentForm" (ngSubmit)="saveStudent()" novalidate>
+
+            <div class="form-field">
+
+                <input
+                    type="text"
+                    placeholder="Full Name"
+                    formControlName="name"
+                    [class.input-invalid]="isInvalid('name')"
+                >
+
+                <div class="field-error" *ngIf="isInvalid('name')">
+
+                    <small *ngIf="studentForm.get('name')?.hasError('required')">
+                        Full name is required.
+                    </small>
+
+                    <small *ngIf="studentForm.get('name')?.hasError('pattern')">
+                        Full name is required.
+                    </small>
+
+                </div>
+
+            </div>
+
+            <div class="form-field">
+
+                <input
+                    type="email"
+                    placeholder="Email Address"
+                    formControlName="email"
+                    [class.input-invalid]="isInvalid('email')"
+                >
+
+                <div class="field-error" *ngIf="isInvalid('email')">
+
+                    <small *ngIf="studentForm.get('email')?.hasError('required')">
+                        Email is required.
+                    </small>
+
+                    <small *ngIf="studentForm.get('email')?.hasError('email')">
+                        Enter a valid email address.
+                    </small>
+
+                </div>
+
+            </div>
+
+            <div class="form-field">
+
+                <input
+                    type="tel"
+                    placeholder="Phone Number"
+                    formControlName="phone"
+                    [class.input-invalid]="isInvalid('phone')"
+                >
+
+                <div class="field-error" *ngIf="isInvalid('phone')">
+
+                    <small *ngIf="studentForm.get('phone')?.hasError('required')">
+                        Phone number is required.
+                    </small>
+
+                    <small *ngIf="studentForm.get('phone')?.hasError('pattern')">
+                        Enter a valid phone number (7 to 15 digits).
+                    </small>
+
+                </div>
+
+            </div>
+
+            <div class="form-field">
+
+                <input
+                    type="text"
+                    placeholder="Department"
+                    formControlName="department"
+                    [class.input-invalid]="isInvalid('department')"
+                >
+
+                <div class="field-error" *ngIf="isInvalid('department')">
+
+                    <small *ngIf="studentForm.get('department')?.hasError('required')">
+                        Department is required.
+                    </small>
+
+                    <small *ngIf="studentForm.get('department')?.hasError('pattern')">
+                        Department is required.
+                    </small>
+
+                </div>
+
+            </div>
+
+            <div class="form-field">
+
+                <input
+                    type="text"
+                    placeholder="Course"
+                    formControlName="course"
+                    [class.input-invalid]="isInvalid('course')"
+                >
+
+                <div class="field-error" *ngIf="isInvalid('course')">
+
+                    <small *ngIf="studentForm.get('course')?.hasError('required')">
+                        Course is required.
+                    </small>
+
+                    <small *ngIf="studentForm.get('course')?.hasError('pattern')">
+                        Course is required.
+                    </small>
+
+                </div>
+
+            </div>
+
+            <select
+                formControlName="status"
+            >
+
+                <option value="Active">Active</option>
+                <option value="Pending">Pending</option>
+
+            </select>
+
+            <button type="submit" [disabled]="saving">
+
+                {{
+                    saving
+                        ? 'Saving...'
+                        : editingId !== null
+                            ? 'Update Student'
+                            : 'Add Student'
+                }}
+
+            </button>
+
+            <button
+                type="button"
+                *ngIf="editingId !== null"
+                (click)="cancelEdit()"
+            >
+                Cancel
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- Student Records -->
+    <h3>Registered Students</h3>
+
+    <table *ngIf="!loading && students.length > 0">
+
+        <thead>
+
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Department</th>
+                <th>Course</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            <tr *ngFor="let student of students">
+
+                <td>{{ student.id }}</td>
+                <td>{{ student.name }}</td>
+                <td>{{ student.email }}</td>
+                <td>{{ student.phone }}</td>
+                <td>{{ student.department }}</td>
+                <td>{{ student.course }}</td>
+                <td>{{ student.status }}</td>
+
+                <td>
+
+                    <button
+                        type="button"
+                        (click)="editStudent(student)"
+                    >
+                        Edit
+                    </button>
+
+                    <button
+                        type="button"
+                        (click)="deleteStudent(student.id)"
+                    >
+                        Delete
+                    </button>
+
+                </td>
+
+            </tr>
+
+        </tbody>
+
+    </table>
+
+    <!-- Empty state -->
+    <p *ngIf="!loading && students.length === 0 && !errorMessage">
+        No student records found.
+    </p>
+
+</div>

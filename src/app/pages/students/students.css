@@ -1,0 +1,178 @@
+.page {
+  padding: 25px;
+  flex: 1;
+  overflow-x: auto;
+}
+
+.student-form {
+  background: #f1f5f9;
+  padding: 20px;
+  margin: 20px 0;
+  border-radius: 8px;
+}
+
+.student-form form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.student-form input,
+.student-form select {
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+}
+
+button {
+  padding: 9px 13px;
+  margin: 3px;
+  border: none;
+  border-radius: 5px;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #1d4ed8;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  margin-top: 15px;
+}
+
+th, td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
+
+th {
+  background: #e2e8f0;
+}
+
+.error-message {
+  color: #d93025;
+  background-color: #fce8e6;
+  padding: 12px;
+  margin: 15px 0;
+  border-radius: 5px;
+}
+
+.error-message button {
+  margin-left: 12px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+
+.students-container {
+  padding: 25px;
+}
+
+.students-container h2 {
+  margin-bottom: 20px;
+}
+
+.students-container form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 25px;
+}
+
+.students-container input,
+.students-container select {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+
+.students-container button {
+  padding: 10px 15px;
+  border: none;
+  border-radius: 5px;
+  background-color: #2563eb;
+  color: white;
+  cursor: pointer;
+}
+
+.students-container button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.students-container table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+}
+
+.students-container th,
+.students-container td {
+  border: 1px solid #ddd;
+  padding: 12px;
+  text-align: left;
+}
+
+.students-container th {
+  background-color: #1e293b;
+  color: white;
+}
+
+.error-message {
+  color: #b91c1c;
+  background-color: #fee2e2;
+  padding: 12px;
+  border-radius: 5px;
+  margin: 15px 0;
+}
+
+.success-message {
+  color: #166534;
+  background-color: #dcfce7;
+  padding: 12px;
+  border-radius: 5px;
+}
+
+/* Reactive form validation */
+.students-container form {
+  align-items: flex-start;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  max-width: 220px;
+}
+
+.students-container .input-invalid {
+  border-color: #b91c1c;
+}
+
+.field-error {
+  color: #b91c1c;
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+/* Small screens */
+.students-container {
+  overflow-x: auto;
+}
+
+@media (max-width: 600px) {
+  .students-container {
+    padding: 12px;
+  }
+
+  .form-field,
+  .students-container select {
+    width: 100%;
+    max-width: 100%;
+  }
+}

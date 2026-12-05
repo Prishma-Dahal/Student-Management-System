@@ -1,48 +1,9 @@
+<app-header></app-header>
 
-<div class="form-container">
+<div class="main-layout">
+  <app-sidebar></app-sidebar>
 
-  <h1>Student Registration Form</h1>
-
-  <form #studentForm="ngForm" (ngSubmit)="onSubmit()">
-
-    <label>Full Name:</label>
-    <input
-      type="text"
-      name="name"
-      [(ngModel)]="name"
-      required
-      placeholder="Enter your name">
-
-    <label>Email Address:</label>
-    <input
-      type="email"
-      name="email"
-      [(ngModel)]="email"
-      required
-      email
-      placeholder="Enter your email">
-
-    <label>Course:</label>
-    <select
-      name="course"
-      [(ngModel)]="course"
-      required>
-
-      <option value="" disabled>Select your course</option>
-      <option value="BSc Computing">BSc Computing</option>
-      <option value="BSc IT">BSc IT</option>
-      <option value="BBA">BBA</option>
-
-    </select>
-
-    <button type="submit" [disabled]="studentForm.invalid">
-      Submit
-    </button>
-
-  </form>
-
-  @if (submittedMessage) {
-    <h3>{{ submittedMessage }}</h3>
-  }
-
+  <main class="content">
+    <router-outlet></router-outlet>
+  </main>
 </div>

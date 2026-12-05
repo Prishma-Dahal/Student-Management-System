@@ -1,0 +1,55 @@
+.dashboard {
+  padding: 25px;
+  flex: 1;
+}
+
+.dashboard-cards {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-top: 25px;
+}
+
+.card {
+  background-color: #e2e8f0;
+  padding: 20px;
+  border-radius: 8px;
+  min-width: 150px;
+  flex: 1;
+}
+
+.card h3 {
+  margin-top: 0;
+}
+
+.actions {
+  margin-top: 30px;
+  padding: 20px;
+  background-color: #f1f5f9;
+  border-radius: 8px;
+}
+
+.actions h3 {
+  margin-top: 0;
+}
+
+.actions button {
+  background-color: #2563eb;
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  margin: 5px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.actions button:hover {
+  background-color: #1d4ed8;
+}
+
+.selected-details {
+  margin-top: 20px;
+  padding: 12px;
+  background-color: #dbeafe;
+  border-radius: 5px;
+}

@@ -1,0 +1,54 @@
+<section class="dashboard">
+
+  <h2>Dashboard</h2>
+
+  <p>Welcome to the Management System.</p>
+
+  <div class="dashboard-cards">
+
+    <app-stat-card
+      title="Total Students"
+      [value]="totalStudents()"
+      description="All registered students"
+      (viewDetails)="handleViewDetails($event)">
+    </app-stat-card>
+
+    <app-stat-card
+      title="Active Students"
+      [value]="activeStudents()"
+      description="Currently active students"
+      (viewDetails)="handleViewDetails($event)">
+    </app-stat-card>
+
+    <app-stat-card
+      title="Pending Applications"
+      [value]="pendingApplications()"
+      description="Applications awaiting review"
+      (viewDetails)="handleViewDetails($event)">
+    </app-stat-card>
+
+  </div>
+
+  <div class="actions">
+
+    <h3>Manage Dashboard Data</h3>
+
+    <button (click)="addStudent()">
+      Add Student
+    </button>
+
+    <button (click)="activateStudent()">
+      Activate Student
+    </button>
+
+    <button (click)="approveApplication()">
+      Approve Application
+    </button>
+
+  </div>
+
+  <div class="selected-details" *ngIf="selectedStat">
+    <p>You selected: {{ selectedStat }}</p>
+  </div>
+
+</section>

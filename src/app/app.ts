@@ -1,26 +1,13 @@
-
 import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Header } from './components/header/header';
+import { Sidebar } from './components/sidebar/sidebar';
+import { RouterOutlet } from '@angular/router';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [FormsModule],
+  imports: [Header, Sidebar, RouterOutlet],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
-
-export class App {
-
-  name: string = '';
-  email: string = '';
-  course: string = '';
-
-  submittedMessage: string = '';
-
-  onSubmit() {
-    this.submittedMessage =
-      'Form submitted successfully! Thank you, ' + this.name + '.';
-  }
-
-}
+export class App {}

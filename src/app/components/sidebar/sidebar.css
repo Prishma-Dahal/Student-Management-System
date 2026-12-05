@@ -1,0 +1,33 @@
+.sidebar {
+  width: 220px;
+  min-height: 400px;
+  background-color: #f1f5f9;
+  padding: 20px;
+}
+
+.sidebar h3 {
+  margin-top: 0;
+}
+
+.sidebar ul {
+  list-style: none;
+  padding: 0;
+}
+
+.sidebar li {
+  padding: 12px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  border-radius: 5px;
+}
+
+.sidebar li:hover {
+  background-color: #cbd5e1;
+}
+
+@media (max-width: 600px) {
+  .sidebar {
+    width: auto;
+    min-height: 0;
+  }
+}
