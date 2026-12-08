@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, timeout } from 'rxjs';
 import { Student } from '../models/student.model';
-
+import { environment } from '../../environments/environment';
 interface ApiUser {
     id: number;
     name: string;
@@ -18,7 +18,7 @@ interface ApiUser {
 })
 export class StudentService {
 
-    private apiUrl = 'https://jsonplaceholder.typicode.com/users';
+    private apiUrl = environment.apiUrl;
 
     constructor(private http: HttpClient) {}
 
