@@ -1,3 +1,4 @@
+
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
@@ -20,11 +21,11 @@ import { StudentService } from '../../services/student';
 })
 export class Students implements OnInit {
 
-  private cdr = inject(ChangeDetectorRef);
-
+    private cdr = inject(ChangeDetectorRef);
     private studentService = inject(StudentService);
 
-    students: Student[] = [];
+    // Read the shared student list from StudentService
+    students = this.studentService.students;
 
     loading = false;
     saving = false;
@@ -70,13 +71,10 @@ export class Students implements OnInit {
         this.loadStudents();
     }
 
-    // Check whether an error message should be shown
+    // Check whether a form field is invalid
     isInvalid(field: string): boolean {
-
         const control = this.studentForm.get(field);
-
         return !!control && control.invalid && control.touched;
-
     }
 
     // Retrieve students from the API
@@ -97,7 +95,7 @@ export class Students implements OnInit {
 
                 next: (data) => {
 
-                    this.students = data.map(user => ({
+                    const loadedStudents: Student[] = data.map(user => ({
                         id: user.id,
                         name: user.name,
                         email: user.email,
@@ -107,13 +105,13 @@ export class Students implements OnInit {
                         status: 'Active'
                     }));
 
+                    // Save the API records in the shared service
+                    this.studentService.setStudents(loadedStudents);
                 },
 
                 error: () => {
-
                     this.errorMessage =
                         'Unable to load students. Please check your internet connection and try again.';
-
                 }
 
             });
@@ -122,7 +120,6 @@ export class Students implements OnInit {
     // Add or update a student
     saveStudent() {
 
-        // Stop submission when the form is invalid
         if (this.studentForm.invalid) {
             this.studentForm.markAllAsTouched();
             this.successMessage = '';
@@ -135,6 +132,7 @@ export class Students implements OnInit {
         this.errorMessage = '';
         this.successMessage = '';
 
+        // Update an existing student
         if (this.editingId !== null) {
 
             const updatedStudent: Student = {
@@ -151,84 +149,60 @@ export class Students implements OnInit {
                 )
                 .subscribe({
 
-                    next: (response) => {
+                    next: () => {
 
-                        this.students = this.students.map(student =>
-                            student.id === this.editingId
-                                ? { ...updatedStudent, ...response }
-                                : student
-                        );
+                        // Update the shared student list
+                        this.studentService.updateStudentInList(updatedStudent);
 
                         this.successMessage =
                             'Student updated successfully!';
 
                         this.cancelEdit();
-
                     },
 
                     error: () => {
-
                         this.errorMessage =
                             'Unable to update student. Please try again.';
-
                     }
 
                 });
 
-        } 
-else {
+        } else {
 
-    const newStudent: Student = {
-        ...formValue,
-        id: 0
-    };
+            // Create a new student
+            const newStudent: Student = {
+                ...formValue,
+                id: 0
+            };
 
-    console.log('Sending POST request:', newStudent);
+            this.studentService.addStudent(newStudent)
+                .pipe(
+                    finalize(() => {
+                        this.saving = false;
+                        this.cdr.detectChanges();
+                    })
+                )
+                .subscribe({
 
-    this.studentService.addStudent(newStudent)
-        .pipe(
-    finalize(() => {
-        this.saving = false;
-        this.cdr.detectChanges();
-        console.log('Saving reset:', this.saving);
-    })
-)
-        .subscribe({
+                    next: () => {
 
-            next: (response) => {
+                        // Add the student to the shared list.
+                        // StudentService assigns a unique ID.
+                        this.studentService.addStudentToList(newStudent);
 
-                console.log('API response:', response);
+                        this.successMessage =
+                            'Student added successfully!';
 
-                const savedStudent: Student = {
-                    ...newStudent,
-                    ...response
-                };
+                        this.cancelEdit();
+                    },
 
-                this.students = [
-                    ...this.students,
-                    savedStudent
-                ];
+                    error: () => {
+                        this.errorMessage =
+                            'Unable to add student. Please try again.';
+                    }
 
-                this.successMessage =
-                    'Student added successfully!';
-
-                this.cancelEdit();
-
-            },
-
-            error: (error) => {
-
-                console.error('POST request error:', error);
-
-                this.errorMessage =
-                    'Unable to add student. Please try again.';
-
-            }
-
-        });
-
-}
-
+                });
+        }
     }
 
     // Load student information into the form
@@ -236,7 +210,6 @@ else {
 
         this.editingId = student.id;
 
-        // Fill the form with the existing information
         this.studentForm.reset({
             name: student.name,
             email: student.email,
@@ -248,7 +221,6 @@ else {
 
         this.errorMessage = '';
         this.successMessage = '';
-
     }
 
     // Delete a student
@@ -262,7 +234,6 @@ else {
             this.studentService.deleteStudent(id)
                 .pipe(
                     finalize(() => {
-                        this.saving = false;
                         this.cdr.detectChanges();
                     })
                 )
@@ -270,9 +241,8 @@ else {
 
                     next: () => {
 
-                        this.students = this.students.filter(
-                            student => student.id !== id
-                        );
+                        // Remove only the selected student
+                        this.studentService.removeStudentFromList(id);
 
                         if (this.editingId === id) {
                             this.cancelEdit();
@@ -280,18 +250,14 @@ else {
 
                         this.successMessage =
                             'Student deleted successfully!';
-
                     },
 
                     error: () => {
-
                         this.errorMessage =
                             'Unable to delete student. Please try again.';
-
                     }
 
                 });
-
         }
     }
 
@@ -300,8 +266,13 @@ else {
 
         this.editingId = null;
 
-        this.studentForm.reset();
-
+        this.studentForm.reset({
+            name: '',
+            email: '',
+            phone: '',
+            department: '',
+            course: '',
+            status: 'Active'
+        });
     }
-
 }

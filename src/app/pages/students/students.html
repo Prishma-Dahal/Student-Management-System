@@ -185,7 +185,7 @@
     <!-- Student Records -->
     <h3>Registered Students</h3>
 
-    <table *ngIf="!loading && students.length > 0">
+   <table *ngIf="!loading && students().length > 0">
 
         <thead>
 
@@ -204,7 +204,7 @@
 
         <tbody>
 
-            <tr *ngFor="let student of students">
+            <tr *ngFor="let student of students()">
 
                 <td>{{ student.id }}</td>
                 <td>{{ student.name }}</td>
@@ -237,9 +237,10 @@
         </tbody>
 
     </table>
+    
 
     <!-- Empty state -->
-    <p *ngIf="!loading && students.length === 0 && !errorMessage">
+    <p *ngIf="!loading && students().length === 0 && !errorMessage">
         No student records found.
     </p>
 
