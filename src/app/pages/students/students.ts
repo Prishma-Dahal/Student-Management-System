@@ -29,6 +29,7 @@ export class Students {
   // Page states
   loading = false;
   saving = false;
+  loadingError = false;
   editingId: number | null = null;
 
   errorMessage = '';
@@ -65,39 +66,40 @@ export class Students {
   // Load students from the API
   loadStudents(): void {
 
-    this.loading = true;
-    this.errorMessage = '';
+  this.loading = true;
+  this.loadingError = false;
+  this.errorMessage = '';
 
-    this.studentService.getStudents()
-      .pipe(
-        finalize(() => {
-          this.loading = false;
-          this.cdr.detectChanges();
-        })
-      )
-      .subscribe({
-        next: (data) => {
+  this.studentService.getStudents()
+    .pipe(
+      finalize(() => {
+        this.loading = false;
+        this.cdr.detectChanges();
+      })
+    )
+    .subscribe({
+      next: (data) => {
 
-          const loadedStudents: Student[] = data.map(user => ({
-            id: user.id,
-            name: user.name,
-            email: user.email,
-            phone: user.phone || 'Not Available',
-            department: user.company?.name || 'General',
-            course: 'Not Assigned',
-            status: 'Active'
-          }));
+        const loadedStudents: Student[] = data.map(user => ({
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          phone: user.phone || 'Not Available',
+          department: user.company?.name || 'General',
+          course: 'Not Assigned',
+          status: 'Active'
+        }));
 
-          // Store students in the shared service
-          this.studentService.setStudents(loadedStudents);
-        },
+        this.studentService.setStudents(loadedStudents);
+      },
 
-        error: () => {
-          this.errorMessage =
-            'Unable to load students. Please try again.';
-        }
-      });
-  }
+      error: () => {
+        this.loadingError = true;
+        this.errorMessage =
+          'Unable to load students. Please try again.';
+      }
+    });
+}
 
   // Add a new student or update an existing student
   saveStudent(): void {

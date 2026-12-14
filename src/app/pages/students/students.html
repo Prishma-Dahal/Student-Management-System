@@ -14,7 +14,11 @@
 
         <p>{{ errorMessage }}</p>
 
-        <button type="button" (click)="loadStudents()">
+        <button
+            type="button"
+            *ngIf="loadingError"
+            (click)="loadStudents()"
+        >
             Try Again
         </button>
 

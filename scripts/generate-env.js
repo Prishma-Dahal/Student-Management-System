@@ -23,4 +23,4 @@ fs.writeFileSync(
     environmentContent.trim()
 );
 
-console.log('Angular environment file generated successfully.');
+//console.log('Angular environment file generated successfully.');
