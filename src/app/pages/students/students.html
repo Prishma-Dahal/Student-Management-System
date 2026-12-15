@@ -1,11 +1,12 @@
 <div class="students-container">
 
-    <h2>Student Management</h2>
-
-    <p>Add, view, update and delete student records.</p>
+    <div class="page-header">
+        <h2>Student Management</h2>
+        <p>Add, view, update and delete student records.</p>
+    </div>
 
     <!-- Loading message -->
-    <p *ngIf="loading">
+    <p *ngIf="loading" class="loading-text">
         Loading students...
     </p>
 
@@ -51,6 +52,10 @@
 
                     <small *ngIf="studentForm.get('studentId')?.hasError('required')">
                         Student ID is required.
+                    </small>
+
+                    <small *ngIf="studentForm.get('studentId')?.hasError('pattern')">
+                        Use only letters, numbers and hyphens.
                     </small>
 
                 </div>
@@ -118,6 +123,10 @@
                         Phone number is required.
                     </small>
 
+                    <small *ngIf="studentForm.get('phone')?.hasError('pattern')">
+                        Enter a valid phone number (7 to 15 digits).
+                    </small>
+
                 </div>
 
             </div>
@@ -160,99 +169,167 @@
 
             </div>
 
-            <select
-                formControlName="status"
-            >
+            <div class="form-field">
 
-                <option value="Active">Active</option>
-                <option value="Pending">Pending</option>
+                <select formControlName="status">
+                    <option value="Active">Active</option>
+                    <option value="Pending">Pending</option>
+                </select>
 
-            </select>
+            </div>
 
-            <button type="submit" [disabled]="saving">
+            <div class="form-actions">
 
-                {{
-                    saving
-                        ? 'Saving...'
-                        : editingId !== null
-                            ? 'Update Student'
-                            : 'Add Student'
-                }}
+                <button type="submit" [disabled]="saving">
 
-            </button>
+                    {{
+                        saving
+                            ? 'Saving...'
+                            : editingId !== null
+                                ? 'Update Student'
+                                : 'Add Student'
+                    }}
 
-            <button
-                type="button"
-                *ngIf="editingId !== null"
-                (click)="cancelEdit()"
-            >
-                Cancel
-            </button>
+                </button>
+
+                <button
+                    type="button"
+                    class="btn-secondary"
+                    *ngIf="editingId !== null"
+                    (click)="cancelEdit()"
+                >
+                    Cancel
+                </button>
+
+            </div>
 
         </form>
 
     </div>
 
     <!-- Student Records -->
-    <h3>Registered Students</h3>
+    <div class="records-header">
+        <h3>Registered Students</h3>
 
-    <table *ngIf="!loading && students().length > 0">
+        <p class="result-count" *ngIf="!loading">
+            Showing {{ filteredStudents().length }} of {{ students().length }} students
+        </p>
+    </div>
 
-        <thead>
+    <!-- Search, filter and sort -->
+    <div class="toolbar">
 
-            <tr>
-                <th>Student ID</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>Department</th>
-                <th>Course</th>
-                <th>Status</th>
-                <th>Actions</th>
-            </tr>
+        <input
+            type="text"
+            class="search-input"
+            placeholder="Search by name, email or department"
+            [value]="searchTerm()"
+            (input)="onSearch($event)"
+        >
 
-        </thead>
+        <select [value]="statusFilter()" (change)="onStatusFilter($event)">
+            <option value="All">All Status</option>
+            <option value="Active">Active</option>
+            <option value="Pending">Pending</option>
+        </select>
 
-        <tbody>
+        <select [value]="sortBy()" (change)="onSort($event)">
+            <option value="fullName">Sort by Name</option>
+            <option value="studentId">Sort by Student ID</option>
+            <option value="department">Sort by Department</option>
+        </select>
 
-            <tr *ngFor="let student of students()">
+        <button type="button" class="btn-secondary" (click)="clearFilters()">
+            Clear
+        </button>
 
-                <td>{{ student.studentId }}</td>
-                <td>{{ student.fullName }}</td>
-                <td>{{ student.email }}</td>
-                <td>{{ student.phone }}</td>
-                <td>{{ student.department }}</td>
-                <td>{{ student.course }}</td>
-                <td>{{ student.status }}</td>
+    </div>
 
-                <td>
+    <div class="table-wrapper" *ngIf="!loading && filteredStudents().length > 0">
 
-                    <button
-                        type="button"
-                        (click)="editStudent(student)"
-                    >
-                        Edit
-                    </button>
+        <table>
 
-                    <button
-                        type="button"
-                        (click)="deleteStudent(student.id)"
-                    >
-                        Delete
-                    </button>
+            <thead>
 
-                </td>
+                <tr>
+                    <th>Student ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Department</th>
+                    <th>Course</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
 
-            </tr>
+            </thead>
 
-        </tbody>
+            <tbody>
 
-    </table>
+                <tr *ngFor="let student of filteredStudents()">
 
+                    <td>{{ student.studentId }}</td>
+                    <td>{{ student.fullName }}</td>
+                    <td>{{ student.email }}</td>
+                    <td>{{ student.phone }}</td>
+                    <td>{{ student.department }}</td>
+                    <td>{{ student.course }}</td>
 
-    <!-- Empty state -->
-    <p *ngIf="!loading && students().length === 0 && !errorMessage">
+                    <td>
+                        <span
+                            class="badge"
+                            [class.badge-active]="student.status === 'Active'"
+                            [class.badge-pending]="student.status === 'Pending'"
+                        >
+                            {{ student.status }}
+                        </span>
+                    </td>
+
+                    <td class="actions-cell">
+
+                        <button
+                            type="button"
+                            class="btn-secondary"
+                            (click)="editStudent(student)"
+                        >
+                            Edit
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn-danger"
+                            (click)="askDelete(student)"
+                        >
+                            Delete
+                        </button>
+
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- Empty states -->
+    <p class="empty-text" *ngIf="!loading && students().length === 0 && !errorMessage">
         No student records found.
     </p>
+
+    <p class="empty-text" *ngIf="!loading && students().length > 0 && filteredStudents().length === 0">
+        No students match your search or filter.
+    </p>
+
+    <!-- Delete confirmation dialog -->
+    <app-confirm-dialog
+        *ngIf="studentToDelete() as student"
+        title="Delete Student"
+        [message]="'Are you sure you want to delete ' + student.fullName + '? This cannot be undone.'"
+        confirmText="Delete"
+        (confirmed)="confirmDelete()"
+        (cancelled)="cancelDelete()"
+    ></app-confirm-dialog>
 
 </div>

@@ -1,16 +1,41 @@
 .header {
+  height: 72px;
   background-color: #1e293b;
   color: white;
-  padding: 20px 30px;
+  padding: 0 28px;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-icon {
+  font-size: 26px;
 }
 
 .header h2 {
   margin: 0;
+  font-size: 20px;
 }
 
 .header p {
   margin: 0;
+  color: #cbd5e1;
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .header {
+    padding: 0 16px;
+  }
+
+  .header p {
+    display: none;
+  }
 }

@@ -1,13 +1,15 @@
-
 <section class="dashboard">
 
-    <h2>Dashboard</h2>
-
-    <p>Welcome to the Management System.</p>
+    <div class="page-header">
+        <h2>Dashboard</h2>
+        <p>Welcome to the Management System.</p>
+    </div>
 
     <div class="dashboard-cards">
 
         <app-stat-card
+            icon="🎓"
+            accent="blue"
             title="Total Students"
             [value]="totalStudents()"
             description="All registered students"
@@ -15,6 +17,8 @@
         </app-stat-card>
 
         <app-stat-card
+            icon="✅"
+            accent="green"
             title="Active Students"
             [value]="activeStudents()"
             description="Currently active students"
@@ -22,6 +26,8 @@
         </app-stat-card>
 
         <app-stat-card
+            icon="⏳"
+            accent="orange"
             title="Pending Applications"
             [value]="pendingApplications()"
             description="Applications awaiting review"
@@ -32,6 +38,55 @@
 
     <div class="selected-details" *ngIf="selectedStat">
         <p>You selected: {{ selectedStat }}</p>
+    </div>
+
+    <div class="panel">
+
+        <div class="panel-header">
+            <h3>Recent Students</h3>
+            <a routerLink="/students">View all</a>
+        </div>
+
+        <div class="table-wrapper" *ngIf="recentStudents().length > 0; else noStudents">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Name</th>
+                        <th>Department</th>
+                        <th>Course</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr *ngFor="let student of recentStudents()">
+                        <td>{{ student.studentId }}</td>
+                        <td>{{ student.fullName }}</td>
+                        <td>{{ student.department }}</td>
+                        <td>{{ student.course }}</td>
+                        <td>
+                            <span
+                                class="badge"
+                                [class.badge-active]="student.status === 'Active'"
+                                [class.badge-pending]="student.status === 'Pending'"
+                            >
+                                {{ student.status }}
+                            </span>
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <ng-template #noStudents>
+            <p class="empty-text">No students added yet.</p>
+        </ng-template>
+
     </div>
 
 </section>

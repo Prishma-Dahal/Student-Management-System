@@ -1,4 +1,4 @@
-import { Component, ChangeDetectorRef, inject } from '@angular/core';
+import { Component, ChangeDetectorRef, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   FormGroup,
@@ -9,11 +9,15 @@ import {
 import { finalize } from 'rxjs';
 import { Student } from '../../models/student.model';
 import { StudentService } from '../../services/student';
+import { ConfirmDialog } from '../../components/confirm-dialog/confirm-dialog';
+
+// Fields the student list can be sorted by
+type SortField = 'fullName' | 'studentId' | 'department';
 
 @Component({
   selector: 'app-students',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, ConfirmDialog],
   templateUrl: './students.html',
   styleUrl: './students.css'
 })
@@ -34,10 +38,44 @@ export class Students {
   errorMessage = '';
   successMessage = '';
 
+  // Search, filter and sort values
+  searchTerm = signal('');
+  statusFilter = signal('All');
+  sortBy = signal<SortField>('fullName');
+
+  // Student waiting for delete confirmation
+  studentToDelete = signal<Student | null>(null);
+
+  // List shown in the table after searching, filtering and sorting
+  filteredStudents = computed(() => {
+
+    const term = this.searchTerm().trim().toLowerCase();
+    const status = this.statusFilter();
+    const sortField = this.sortBy();
+
+    return this.students()
+      .filter(student => {
+
+        // Search by name, email or department
+        const matchesSearch =
+          student.fullName.toLowerCase().includes(term) ||
+          student.email.toLowerCase().includes(term) ||
+          student.department.toLowerCase().includes(term);
+
+        // Filter by status
+        const matchesStatus =
+          status === 'All' || student.status === status;
+
+        return matchesSearch && matchesStatus;
+      })
+      .sort((a, b) => a[sortField].localeCompare(b[sortField]));
+  });
+
   // Student form with validation
   studentForm = new FormGroup({
     studentId: new FormControl('', [
-      Validators.required
+      Validators.required,
+      Validators.pattern(/^[A-Za-z0-9-]+$/)
     ]),
     fullName: new FormControl('', [
       Validators.required,
@@ -48,7 +86,8 @@ export class Students {
       Validators.email
     ]),
     phone: new FormControl('', [
-      Validators.required
+      Validators.required,
+      Validators.pattern(/^[0-9]{7,15}$/)
     ]),
     department: new FormControl('', [
       Validators.required
@@ -90,6 +129,28 @@ export class Students {
             'Unable to load students. Please try again.';
         }
       });
+  }
+
+  // Update the search text
+  onSearch(event: Event): void {
+    this.searchTerm.set((event.target as HTMLInputElement).value);
+  }
+
+  // Update the status filter
+  onStatusFilter(event: Event): void {
+    this.statusFilter.set((event.target as HTMLSelectElement).value);
+  }
+
+  // Update the sort field
+  onSort(event: Event): void {
+    this.sortBy.set((event.target as HTMLSelectElement).value as SortField);
+  }
+
+  // Reset search, filter and sort
+  clearFilters(): void {
+    this.searchTerm.set('');
+    this.statusFilter.set('All');
+    this.sortBy.set('fullName');
   }
 
   // Add a new student or update an existing student
@@ -230,19 +291,36 @@ export class Students {
     );
   }
 
-  // Delete a student
-  deleteStudent(id: number): void {
+  // Open the delete confirmation dialog
+  askDelete(student: Student): void {
+    this.studentToDelete.set(student);
+  }
 
+  // Close the dialog without deleting
+  cancelDelete(): void {
+    this.studentToDelete.set(null);
+  }
+
+  // Delete the student after confirmation
+  confirmDelete(): void {
+
+    const student = this.studentToDelete();
+
+    if (!student) {
+      return;
+    }
+
+    this.studentToDelete.set(null);
     this.errorMessage = '';
     this.successMessage = '';
 
-    this.studentService.deleteStudent(id)
+    this.studentService.deleteStudent(student.id)
       .subscribe({
         next: () => {
 
-          this.studentService.removeStudentFromList(id);
+          this.studentService.removeStudentFromList(student.id);
 
-          if (this.editingId === id) {
+          if (this.editingId === student.id) {
             this.cancelEdit();
           }
 

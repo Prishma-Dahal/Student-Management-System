@@ -12,6 +12,8 @@ export class StatCard {
   @Input() title: string = '';
   @Input() value: number = 0;
   @Input() description: string = '';
+  @Input() icon: string = '';
+  @Input() accent: string = 'blue';
 
   @Output() viewDetails = new EventEmitter<string>();
 

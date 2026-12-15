@@ -1,5 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 
 import { StatCard } from '../../components/stat-card/stat-card';
 import { StudentService } from '../../services/student';
@@ -7,7 +8,7 @@ import { StudentService } from '../../services/student';
 @Component({
     selector: 'app-dashboard',
     standalone: true,
-    imports: [CommonModule, StatCard],
+    imports: [CommonModule, RouterLink, StatCard],
     templateUrl: './dashboard.html',
     styleUrl: './dashboard.css'
 })
@@ -35,6 +36,11 @@ export class Dashboard {
         this.students().filter(student =>
             student.status.toLowerCase() === 'pending'
         ).length
+    );
+
+    // The 5 newest students (the list is already newest first)
+    recentStudents = computed(() =>
+        this.students().slice(0, 5)
     );
 
     // Stores the selected dashboard card

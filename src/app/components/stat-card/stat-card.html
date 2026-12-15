@@ -1,4 +1,6 @@
-<div class="stat-card">
+<div class="stat-card" [class]="accent">
+
+  <div class="stat-icon">{{ icon }}</div>
 
   <h3>{{ title }}</h3>
 
@@ -9,4 +11,5 @@
   <button (click)="showDetails()">
     View Details
   </button>
+
 </div>
