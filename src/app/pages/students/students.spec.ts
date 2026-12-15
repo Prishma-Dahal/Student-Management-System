@@ -28,7 +28,8 @@ describe('Students', () => {
 
   it('should accept valid information', () => {
     component.studentForm.setValue({
-      name: 'Ram Sharma',
+      studentId: 'STU001',
+      fullName: 'Ram Sharma',
       email: 'ram@example.com',
       phone: '9800000000',
       department: 'IT',
@@ -43,5 +44,11 @@ describe('Students', () => {
     component.studentForm.controls.email.setValue('student@');
 
     expect(component.studentForm.controls.email.hasError('email')).toBe(true);
+  });
+
+  it('should require a student ID', () => {
+    component.studentForm.controls.studentId.setValue('');
+
+    expect(component.studentForm.controls.studentId.hasError('required')).toBe(true);
   });
 });

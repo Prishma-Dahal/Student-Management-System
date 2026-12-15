@@ -42,19 +42,38 @@
 
                 <input
                     type="text"
-                    placeholder="Full Name"
-                    formControlName="name"
-                    [class.input-invalid]="isInvalid('name')"
+                    placeholder="Student ID (e.g. STU001)"
+                    formControlName="studentId"
+                    [class.input-invalid]="isInvalid('studentId')"
                 >
 
-                <div class="field-error" *ngIf="isInvalid('name')">
+                <div class="field-error" *ngIf="isInvalid('studentId')">
 
-                    <small *ngIf="studentForm.get('name')?.hasError('required')">
+                    <small *ngIf="studentForm.get('studentId')?.hasError('required')">
+                        Student ID is required.
+                    </small>
+
+                </div>
+
+            </div>
+
+            <div class="form-field">
+
+                <input
+                    type="text"
+                    placeholder="Full Name"
+                    formControlName="fullName"
+                    [class.input-invalid]="isInvalid('fullName')"
+                >
+
+                <div class="field-error" *ngIf="isInvalid('fullName')">
+
+                    <small *ngIf="studentForm.get('fullName')?.hasError('required')">
                         Full name is required.
                     </small>
 
-                    <small *ngIf="studentForm.get('name')?.hasError('pattern')">
-                        Full name is required.
+                    <small *ngIf="studentForm.get('fullName')?.hasError('minlength')">
+                        Full name must be at least 2 characters.
                     </small>
 
                 </div>
@@ -99,10 +118,6 @@
                         Phone number is required.
                     </small>
 
-                    <small *ngIf="studentForm.get('phone')?.hasError('pattern')">
-                        Enter a valid phone number (7 to 15 digits).
-                    </small>
-
                 </div>
 
             </div>
@@ -122,10 +137,6 @@
                         Department is required.
                     </small>
 
-                    <small *ngIf="studentForm.get('department')?.hasError('pattern')">
-                        Department is required.
-                    </small>
-
                 </div>
 
             </div>
@@ -142,10 +153,6 @@
                 <div class="field-error" *ngIf="isInvalid('course')">
 
                     <small *ngIf="studentForm.get('course')?.hasError('required')">
-                        Course is required.
-                    </small>
-
-                    <small *ngIf="studentForm.get('course')?.hasError('pattern')">
                         Course is required.
                     </small>
 
@@ -189,12 +196,12 @@
     <!-- Student Records -->
     <h3>Registered Students</h3>
 
-   <table *ngIf="!loading && students().length > 0">
+    <table *ngIf="!loading && students().length > 0">
 
         <thead>
 
             <tr>
-                <th>ID</th>
+                <th>Student ID</th>
                 <th>Name</th>
                 <th>Email</th>
                 <th>Phone</th>
@@ -210,8 +217,8 @@
 
             <tr *ngFor="let student of students()">
 
-                <td>{{ student.id }}</td>
-                <td>{{ student.name }}</td>
+                <td>{{ student.studentId }}</td>
+                <td>{{ student.fullName }}</td>
                 <td>{{ student.email }}</td>
                 <td>{{ student.phone }}</td>
                 <td>{{ student.department }}</td>
@@ -241,7 +248,7 @@
         </tbody>
 
     </table>
-    
+
 
     <!-- Empty state -->
     <p *ngIf="!loading && students().length === 0 && !errorMessage">

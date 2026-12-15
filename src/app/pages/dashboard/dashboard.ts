@@ -1,4 +1,3 @@
-
 import { Component, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
@@ -40,6 +39,14 @@ export class Dashboard {
 
     // Stores the selected dashboard card
     selectedStat: string = '';
+
+    constructor() {
+        // Load students from the backend so the stats use database records
+        this.studentService.getStudents().subscribe({
+            next: (data) => this.studentService.setStudents(data),
+            error: (error) => console.error('Dashboard load error:', error)
+        });
+    }
 
     // Handles card selection
     handleViewDetails(title: string) {

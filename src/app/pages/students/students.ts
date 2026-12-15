@@ -1,4 +1,3 @@
-
 import { Component, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
@@ -37,7 +36,10 @@ export class Students {
 
   // Student form with validation
   studentForm = new FormGroup({
-    name: new FormControl('', [
+    studentId: new FormControl('', [
+      Validators.required
+    ]),
+    fullName: new FormControl('', [
       Validators.required,
       Validators.minLength(2)
     ]),
@@ -63,43 +65,32 @@ export class Students {
     this.loadStudents();
   }
 
-  // Load students from the API
+  // Load students from our backend API
   loadStudents(): void {
 
-  this.loading = true;
-  this.loadingError = false;
-  this.errorMessage = '';
+    this.loading = true;
+    this.loadingError = false;
+    this.errorMessage = '';
 
-  this.studentService.getStudents()
-    .pipe(
-      finalize(() => {
-        this.loading = false;
-        this.cdr.detectChanges();
-      })
-    )
-    .subscribe({
-      next: (data) => {
+    this.studentService.getStudents()
+      .pipe(
+        finalize(() => {
+          this.loading = false;
+          this.cdr.detectChanges();
+        })
+      )
+      .subscribe({
+        next: (data) => {
+          this.studentService.setStudents(data);
+        },
 
-        const loadedStudents: Student[] = data.map(user => ({
-          id: user.id,
-          name: user.name,
-          email: user.email,
-          phone: user.phone || 'Not Available',
-          department: user.company?.name || 'General',
-          course: 'Not Assigned',
-          status: 'Active'
-        }));
-
-        this.studentService.setStudents(loadedStudents);
-      },
-
-      error: () => {
-        this.loadingError = true;
-        this.errorMessage =
-          'Unable to load students. Please try again.';
-      }
-    });
-}
+        error: () => {
+          this.loadingError = true;
+          this.errorMessage =
+            'Unable to load students. Please try again.';
+        }
+      });
+  }
 
   // Add a new student or update an existing student
   saveStudent(): void {
@@ -112,6 +103,17 @@ export class Students {
 
     const formValue = this.studentForm.getRawValue();
 
+    // Student details taken from the form
+    const studentData = {
+      studentId: formValue.studentId ?? '',
+      fullName: formValue.fullName ?? '',
+      email: formValue.email ?? '',
+      phone: formValue.phone ?? '',
+      department: formValue.department ?? '',
+      course: formValue.course ?? '',
+      status: formValue.status ?? 'Active'
+    };
+
     this.saving = true;
     this.errorMessage = '';
     this.successMessage = '';
@@ -121,69 +123,10 @@ export class Students {
 
       const updatedStudent: Student = {
         id: this.editingId,
-        name: formValue.name ?? '',
-        email: formValue.email ?? '',
-        phone: formValue.phone ?? '',
-        department: formValue.department ?? '',
-        course: formValue.course ?? '',
-        status: formValue.status ?? 'Active'
+        ...studentData
       };
 
-      // Locally added students do not need an API PUT request
-      if (this.studentService.isLocallyAdded(updatedStudent.id)) {
-
-        this.studentService.updateStudentInList(updatedStudent);
-
-        this.successMessage = 'Student updated successfully!';
-        this.cancelEdit();
-
-        this.saving = false;
-        this.cdr.detectChanges();
-
-      } else {
-
-        // Update existing API students
-        this.studentService.updateStudent(updatedStudent)
-          .pipe(
-            finalize(() => {
-              this.saving = false;
-              this.cdr.detectChanges();
-            })
-          )
-          .subscribe({
-            next: () => {
-
-              this.studentService.updateStudentInList(updatedStudent);
-
-              this.successMessage =
-                'Student updated successfully!';
-
-              this.cancelEdit();
-            },
-
-            error: (error) => {
-              console.error('Update error:', error);
-
-              this.errorMessage =
-                `Unable to update student. Error status: ${error.status}`;
-            }
-          });
-      }
-
-    } else {
-
-      // Create a new student
-      const newStudent: Student = {
-        id: 0,
-        name: formValue.name ?? '',
-        email: formValue.email ?? '',
-        phone: formValue.phone ?? '',
-        department: formValue.department ?? '',
-        course: formValue.course ?? '',
-        status: formValue.status ?? 'Active'
-      };
-
-      this.studentService.addStudent(newStudent)
+      this.studentService.updateStudent(updatedStudent)
         .pipe(
           finalize(() => {
             this.saving = false;
@@ -191,13 +134,41 @@ export class Students {
           })
         )
         .subscribe({
-          next: () => {
+          next: (savedStudent) => {
 
-            // Assign a unique local ID and store the student
-            this.studentService.addStudentToList(newStudent);
+            this.studentService.updateStudentInList(savedStudent);
 
-            this.successMessage =
-              'Student added successfully!';
+            this.successMessage = 'Student updated successfully!';
+
+            this.cancelEdit();
+          },
+
+          error: (error) => {
+            console.error('Update error:', error);
+
+            // Show the message sent by the backend if there is one
+            this.errorMessage =
+              error.error?.message ?? 'Unable to update student.';
+          }
+        });
+
+    } else {
+
+      // Create a new student
+      this.studentService.addStudent(studentData)
+        .pipe(
+          finalize(() => {
+            this.saving = false;
+            this.cdr.detectChanges();
+          })
+        )
+        .subscribe({
+          next: (savedStudent) => {
+
+            // The server returns the student with its real id
+            this.studentService.addStudentToList(savedStudent);
+
+            this.successMessage = 'Student added successfully!';
 
             this.cancelEdit();
           },
@@ -206,7 +177,7 @@ export class Students {
             console.error('Add student error:', error);
 
             this.errorMessage =
-              'Unable to add student. Please try again.';
+              error.error?.message ?? 'Unable to add student.';
           }
         });
     }
@@ -218,7 +189,8 @@ export class Students {
     this.editingId = student.id;
 
     this.studentForm.patchValue({
-      name: student.name,
+      studentId: student.studentId,
+      fullName: student.fullName,
       email: student.email,
       phone: student.phone,
       department: student.department,
@@ -236,7 +208,8 @@ export class Students {
     this.editingId = null;
 
     this.studentForm.reset({
-      name: '',
+      studentId: '',
+      fullName: '',
       email: '',
       phone: '',
       department: '',
@@ -263,22 +236,6 @@ export class Students {
     this.errorMessage = '';
     this.successMessage = '';
 
-    // Delete locally added students without an API request
-    if (this.studentService.isLocallyAdded(id)) {
-
-      this.studentService.removeStudentFromList(id);
-
-      if (this.editingId === id) {
-        this.cancelEdit();
-      }
-
-      this.successMessage = 'Student deleted successfully!';
-
-      this.cdr.detectChanges();
-      return;
-    }
-
-    // Delete existing API students
     this.studentService.deleteStudent(id)
       .subscribe({
         next: () => {
@@ -298,7 +255,7 @@ export class Students {
           console.error('Delete error:', error);
 
           this.errorMessage =
-            `Unable to delete student. Error status: ${error.status}`;
+            error.error?.message ?? 'Unable to delete student.';
         }
       });
   }
